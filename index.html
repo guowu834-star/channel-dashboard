@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>渠道中心经营看板</title>
+<style>
+:root{--bg:#0f172a;--bg2:#1e293b;--bg3:#334155;--border:#475569;--text:#f1f5f9;--text2:#94a3b8;--accent:#3b82f6;--green:#22c55e;--red:#ef4444;--yellow:#eab308;--orange:#f97316;--purple:#a855f7;--cyan:#06b6d4;--pink:#ec4899}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans SC',sans-serif;font-size:14px;line-height:1.5}
+.ctr{max-width:1440px;margin:0 auto;padding:20px}
+.hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px}
+.hdr h1{font-size:22px;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.sub{font-size:12px;color:var(--text2)}
+.sample-tag{display:inline-block;background:rgba(234,179,8,0.15);color:var(--yellow);font-size:11px;padding:2px 8px;border-radius:8px;margin-left:8px;font-weight:600}
+.bc{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--text2);margin-bottom:14px;flex-wrap:wrap}
+.bc a{color:var(--accent);cursor:pointer;text-decoration:none}
+.bc a:hover{text-decoration:underline}
+.bc .cur{color:var(--text)}
+
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:18px}
+.kpi{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px 16px;position:relative;overflow:hidden}
+.kpi::before{content:"";position:absolute;top:0;left:0;right:0;height:3px}
+.kpi.c1::before{background:linear-gradient(90deg,var(--cyan),var(--accent))}
+.kpi.c2::before{background:linear-gradient(90deg,var(--green),var(--cyan))}
+.kpi.c3::before{background:linear-gradient(90deg,var(--purple),var(--pink))}
+.kpi.c4::before{background:linear-gradient(90deg,var(--yellow),var(--orange))}
+.kpi.c5::before{background:linear-gradient(90deg,var(--red),var(--orange))}
+.kpi.c6::before{background:linear-gradient(90deg,var(--green),var(--purple))}
+.kl{font-size:11px;color:var(--text2);margin-bottom:2px}
+.kv{font-size:22px;font-weight:700;letter-spacing:-0.5px}
+.ks{font-size:11px;color:var(--text2);margin-top:2px}
+.green{color:var(--green)}.red{color:var(--red)}.cyan{color:var(--cyan)}.yellow{color:var(--yellow)}
+
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
+.g1{margin-bottom:18px}
+.box{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px}
+.box.full{grid-column:1/-1}
+.bt{font-size:13px;font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin-bottom:18px}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px;cursor:pointer;transition:border-color .2s,transform .15s}
+.card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.card.off{opacity:0.5;cursor:default}.card.off:hover{border-color:var(--border);transform:none}
+.ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.cn{font-size:15px;font-weight:700}
+.badge{padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600}
+.b-live{background:rgba(34,197,94,0.15);color:var(--green)}
+.b-soon{background:rgba(234,179,8,0.15);color:var(--yellow)}
+.b-dev{background:rgba(148,163,184,0.15);color:var(--text2)}
+.cs{font-size:12px;color:var(--text2);margin-top:3px}
+.cs b{color:var(--text);font-size:14px}
+.bar{height:4px;border-radius:2px;background:var(--bg3);margin-top:8px;overflow:hidden}
+.bar-f{height:100%;border-radius:2px}
+
+.tw{background:var(--bg2);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:18px}
+.tw h3{font-size:13px;font-weight:600;padding:10px 14px;border-bottom:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{background:var(--bg3);padding:7px 10px;text-align:right;font-weight:600;color:var(--text2);white-space:nowrap;border-bottom:1px solid var(--border)}
+th:first-child{text-align:left}
+td{padding:7px 10px;text-align:right;border-bottom:1px solid rgba(71,85,105,0.3)}
+td:first-child{text-align:left;font-weight:500}
+tr:hover td{background:rgba(59,130,246,0.05)}
+.clk{cursor:pointer}.clk:hover td{background:rgba(59,130,246,0.1)}.clk td:first-child{color:var(--accent)}
+.tot td{font-weight:700;background:var(--bg3)!important}
+
+.pie-leg{display:flex;flex-wrap:wrap;gap:5px 12px;margin-top:6px;font-size:11px}
+.pli{display:flex;align-items:center;gap:4px}
+.pld{width:9px;height:9px;border-radius:2px;flex-shrink:0}
+svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans SC',sans-serif}
+.csv{width:100%;height:200px}
+
+.sec-title{font-size:14px;font-weight:600;color:var(--text2);margin-bottom:10px}
+
+@media(max-width:800px){.g2{grid-template-columns:1fr}.kpi-row{grid-template-columns:1fr 1fr}.kv{font-size:18px}}
+</style>
+</head>
+<body>
+<div class="ctr" id="app"></div>
+<script>
+var D={"meta":{"month":"2026-03","as_of":"2026-03-28","is_sample":true},"projects":["\u65e0\u6781","\u60a6\u8fbe","\u9f0e\u4e30","\u745e\u5347","\u9038\u54c1","\u9886\u822a","\u6052\u777f","\u4e07\u6709\u5f15\u529b"],"project_lines":[{"name":"\u5317\u6597\u96c6\u56e2","status":"live"},{"name":"SEO\u7ad9\u957f\u5b75\u5316","status":"soon"},{"name":"\u6298\u6263\u4e2d\u5fc3","status":"dev"},{"name":"\u58f3App","status":"dev"}],"departments":["\u6e20\u9053\u62d3\u5c55\u90e8","\u6e20\u9053\u8fd0\u8425\u90e8","\u57fa\u7840\u6570\u636e\u5efa\u8bbe\u90e8","\u6e20\u9053\u6295\u653e\u51b3\u7b56\u90e8","\u81ea\u5a92\u4f53\u5b75\u5316\u90e8","\u4ea7\u54c1\u589e\u957f\u90e8","\u8d22\u52a1\u4e0e\u98ce\u63a7\u90e8","tg\u9879\u76ee\u5b75\u5316\u90e8","agent\u67b6\u6784\u90e8","\u6d77\u5916\u7ade\u4ef7\u90e8","\u603b\u88c1\u529e"],"monthly":{"\u65e0\u6781":{"new_users":104036,"visible_revenue":1908567.0,"invisible_revenue":51447714.0,"traffic_quality_rate":0.74,"channel_cost":0.0,"roi":0,"cost_per_user":0.0},"\u60a6\u8fbe":{"new_users":96125,"visible_revenue":21812461.0,"invisible_revenue":27035789.0,"traffic_quality_rate":0.746,"channel_cost":6929423.0,"roi":7.05,"cost_per_user":72.09},"\u9f0e\u4e30":{"new_users":100754,"visible_revenue":4182158.0,"invisible_revenue":44422873.0,"traffic_quality_rate":0.743,"channel_cost":15999740.0,"roi":3.04,"cost_per_user":158.8},"\u745e\u5347":{"new_users":124959,"visible_revenue":32196381.0,"invisible_revenue":29605572.0,"traffic_quality_rate":0.723,"channel_cost":18002401.0,"roi":3.43,"cost_per_user":144.07},"\u9038\u54c1":{"new_users":54006,"visible_revenue":5277959.0,"invisible_revenue":21143850.0,"traffic_quality_rate":0.708,"channel_cost":9632878.0,"roi":2.74,"cost_per_user":178.37},"\u9886\u822a":{"new_users":124696,"visible_revenue":24279538.0,"invisible_revenue":38929083.0,"traffic_quality_rate":0.706,"channel_cost":15290179.0,"roi":4.13,"cost_per_user":122.62},"\u6052\u777f":{"new_users":57739,"visible_revenue":8247795.0,"invisible_revenue":20123778.0,"traffic_quality_rate":0.715,"channel_cost":6992601.0,"roi":4.06,"cost_per_user":121.11},"\u4e07\u6709\u5f15\u529b":{"new_users":23831,"visible_revenue":6816607.0,"invisible_revenue":4772590.0,"traffic_quality_rate":0.721,"channel_cost":1595704.0,"roi":7.26,"cost_per_user":66.96}},"daily":{"2026-03-01":{"\u65e0\u6781":{"new_users":206,"visible_revenue":95217.0,"invisible_revenue":0,"traffic_quality_rate":0.559,"channel_cost":0},"\u60a6\u8fbe":{"new_users":2091,"visible_revenue":1208798.0,"invisible_revenue":0,"traffic_quality_rate":0.628,"channel_cost":0},"\u9f0e\u4e30":{"new_users":460,"visible_revenue":201452.0,"invisible_revenue":0,"traffic_quality_rate":0.787,"channel_cost":0},"\u745e\u5347":{"new_users":4016,"visible_revenue":1625799.0,"invisible_revenue":0,"traffic_quality_rate":0.58,"channel_cost":0},"\u9038\u54c1":{"new_users":394,"visible_revenue":206736.0,"invisible_revenue":0,"traffic_quality_rate":0.56,"channel_cost":0},"\u9886\u822a":{"new_users":1949,"visible_revenue":1172722.0,"invisible_revenue":0,"traffic_quality_rate":0.727,"channel_cost":0},"\u6052\u777f":{"new_users":649,"visible_revenue":453613.0,"invisible_revenue":0,"traffic_quality_rate":0.62,"channel_cost":0},"\u4e07\u6709\u5f15\u529b":{"new_users":701,"visible_revenue":322000.0,"invisible_revenue":0,"traffic_quality_rate":0.741,"channel_cost":0}},"2026-03-02":{"\u65e0\u6781":{"new_users":12026,"visible_revenue":64900.0,"invisible_revenue":7160000.0,"traffic_quality_rate":0.756,"channel_cost":0.0},"\u60a6\u8fbe":{"new_users":7201,"visible_revenue":1002227.0,"invisible_revenue":2034556.0,"traffic_quality_rate":0.552,"channel_cost":0.0},"\u9f0e\u4e30":{"new_users":6313,"visible_revenue":161161.0,"invisible_revenue":2506008.0,"traffic_quality_rate":0.794,"channel_cost":0.0},"\u745e\u5347":{"new_users":10254,"visible_revenue":1330713.0,"invisible_revenue":4340000.0,"traffic_quality_rate":0.604,"channel_cost":1840093.0},"\u9038\u54c1":{"new_users":2651,"visible_revenue":177535.0,"invisible_revenue":862908.0,"traffic_quality_rate":0.668,"channel_cost":36290.0},"\u9886\u822a":{"new_users":3654,"visible_revenue":990891.0,"invisible_revenue":1427480.0,"traffic_quality_rate":0.584,"channel_cost":0.0},"\u6052\u777f":{"new_users":1768,"visible_revenue":368651.0,"invisible_revenue":363024.0,"traffic_quality_rate":0.761,"channel_cost":0.0},"\u4e07\u6709\u5f15\u529b":{"new_users":652,"visible_revenue":275295.0,"invisible_revenue":0.0,"traffic_quality_rate":0.805,"channel_cost":0.0}},"2026-03-03":{"\u65e0\u6781":{"new_users":3470,"visible_revenue":48385.0,"invisible_revenue":1650000.0,"traffic_quality_rate":0.891,"channel_cost":0.0},"\u60a6\u8fbe":{"new_users":1642,"visible_revenue":795596.0,"invisible_revenue":90000.0,"traffic_quality_rate":0.743,"channel_cost":98783.0},"\u9f0e\u4e30":{"new_users":2726,"visible_revenue":169147.0,"invisible_revenue":968991.0,"traffic_quality_rate":0.766,"channel_cost":539655.0},"\u745e\u5347":{"new_users":3939,"visible_revenue":1369247.0,"invisible_revenue":249189.0,"traffic_quality_rate":0.752,"channel_cost":1089175.0},"\u9038\u54c1":{"new_users":1208,"visible_revenue":150153.0,"invisible_revenue":388052.0,"traffic_quality_rate":0.566,"channel_cost":-1235.0},"\u9886\u822a":{"new_users":6121,"visible_revenue":953405.0,"invisible_revenue":2704506.0,"traffic_quality_rate":0.651,"channel_cost":0.0},"\u6052\u777f":{"new_users":606,"visible_revenue":355271.0,"invisible_revenue":50000.0,"traffic_quality_rate":0.631,"channel_cost":0.0},"\u4e07\u6709\u5f15\u529b":{"new_users":395,"visible_revenue":259910.0,"invisible_revenue":0.0,"traffic_quality_rate":0.647,"channel_cost":0.0}},"2026-03-04":{"\u65e0\u6781":{"new_users":1357,"visible_revenue":61082.0,"invisible_revenue":566476.0,"traffic_quality_rate":0.678,"channel_cost":0.0},"\u60a6\u8fbe":{"new_users":5790,"visible_revenue":781809.0,"invisible_revenue":2357752.0,"traffic_quality_rate":0.623,"channel_cost":707340.0},"\u9f0e\u4e30":{"new_users":1428,"visible_revenue":149734.0,"invisible_revenue":680879.0,"traffic_quality_rate":0.878,"channel_cost":655014.0},"\u745e\u5347":{"new_users":5037,"visible_revenue":1452560.0,"invisible_revenue":860890.0,"traffic_quality_rate":0.763,"channel_cost":2715725.0},"\u9038\u54c1":{"new_users":1465,"visible_revenue":162282.0,"invisible_revenue":750709.0,"traffic_quality_rate":0.805,"channel_cost":46572.0},"\u9886\u822a":{"new_users":3194,"visible_revenue":910279.0,"invisible_revenue":1090988.0,"traffic_quality_rate":0.683,"channel_cost":1133160.0},"\u6052\u777f":{"new_users":6801,"visible_revenue":326503.0,"invisible_revenue":2302237.0,"traffic_quality_rate":0.774,"channel_cost":1451335.0},"\u4e07\u6709\u5f15\u529b":{"new_users":532,"visible_revenue":227222.0,"invisible_revenue":30000.0,"traffic_quality_rate":0.79,"channel_cost":0.0}},"2026-03-05":{"\u65e0\u6781":{"new_users":6836,"visible_revenue":59813.0,"invisible_revenue":2775383.0,"traffic_quality_rate":0.822,"channel_cost":0.0},"\u60a6\u8fbe":{"new_users":1778,"visible_revenue":768018.0,"invisible_revenue":293565.0,"traffic_quality_rate":0.561,"channel_cost":457164.0},"\u9f0e\u4e30":{"new_users":3245,"visible_revenue":148742.0,"invisible_revenue":1676171.0,"traffic_quality_rate":0.644,"channel_cost":105670.0},"\u745e\u5347":{"new_users":6189,"visible_revenue":1380380.0,"invisible_revenue":2363762.0,"traffic_quality_rate":0.88,"channel_cost":603344.0},"\u9038\u54c1":{"new_users":1600,"visible_revenue":150050.0,"invisible_revenue":502941.0,"traffic_quality_rate":0.66,"channel_cost":0.0},"\u9886\u822a":{"new_users":3119,"visible_revenue":873261.0,"invisible_revenue":553424.0,"traffic_quality_rate":0.688,"channel_cost":1411645.0},"\u6052\u777f":{"new_users":1761,"visible_revenue":310799.0,"invisible_revenue":394483.0,"traffic_quality_rate":0.711,"channel_cost":121328.0},"\u4e07\u6709\u5f15\u529b":{"new_users":379,"visible_revenue":220790.0,"invisible_revenue":0.0,"traffic_quality_rate":0.636,"channel_cost":0.0}},"2026-03-06":{"\u65e0\u6781":{"new_users":2416,"visible_revenue":65563.0,"invisible_revenue":1100000.0,"traffic_quality_rate":0.642,"channel_cost":0.0},"\u60a6\u8fbe":{"new_users":2818,"visible_revenue":837668.0,"invisible_revenue":503551.0,"traffic_quality_rate":0.864,"channel_cost":230349.0},"\u9f0e\u4e30":{"new_users":2732,"visible_revenue":154333.0,"invisible_revenue":1299487.0,"traffic_quality_rate":0.627,"channel_cost":1312277.0},"\u745e\u5347":{"new_users":13100,"visible_revenue":1434766.0,"invisible_revenue":3609750.0,"traffic_quality_rate":0.728,"channel_cost":428444.0},"\u9038\u54c1":{"new_users":3951,"visible_revenue":211413.0,"invisible_revenue":2407330.0,"traffic_quality_rate":0.566,"channel_cost":1390795.0},"\u9886\u822a":{"new_users":7340,"visible_revenue":853599.0,"invisible_revenue":3939001.0,"traffic_quality_rate":0.77,"channel_cost":1381800.0},"\u6052\u777f":{"new_users":957,"visible_revenue":285041.0,"invisible_revenue":122500.0,"traffic_quality_rate":0.698,"channel_cost":0.0},"\u4e07\u6709\u5f15\u529b":{"new_users":396,"visible_revenue":253559.0,"invisible_revenue":15000.0,"traffic_quality_rate":0.684,"channel_cost":426890.0}},"2026-03-07":{"\u65e0\u6781":{"new_users":1708,"visible_revenue":61598.0,"invisible_revenue":596798.0,"traffic_quality_rate":0.735,"channel_cost":0.0},"\u60a6\u8fbe":{"new_users":2301,"visible_revenue":777349.0,"invisible_revenue":120000.0,"traffic_quality_rate":0.851,"channel_cost":373509.0},"\u9f0e\u4e30":{"new_users":1705,"visible_revenue":153015.0,"invisible_revenue":1052983.0,"traffic_quality_rate":0.802,"channel_cost":1207211.0},"\u745e\u5347":{"new_users":6716,"visible_revenue":1594105.0,"invisible_revenue":1434000.0,"traffic_quality_rate":0.738,"channel_cost":537840.0},"\u9038\u54c1":{"new_users":726,"visible_revenue":213119.0,"invisible_revenue":209170.0,"traffic_quality_rate":0.774,"channel_cost":739817.0},"\u9886\u822a":{"new_users":2247,"visible_revenue":927824.0,"invisible_revenue":537698.0,"traffic_quality_rate":0.702,"channel_cost":544464.0},"\u6052\u777f":{"new_users":1251,"visible_revenue":343603.0,"invisible_revenue":300070.0,"traffic_quality_rate":0.884,"channel_cost":452732.0},"\u4e07\u6709\u5f15\u529b":{"new_users":768,"visible_revenue":313481.0,"invisible_revenue":0.0,"traffic_quality_rate":0.642,"channel_cost":36146.0}},"2026-03-08":{"\u65e0\u6781":{"new_users":175,"visible_revenue":87783.0,"invisible_revenue":0,"traffic_quality_rate":0.613,"channel_cost":0},"\u60a6\u8fbe":{"new_users":1910,"visible_revenue":765575.0,"invisible_revenue":0,"traffic_quality_rate":0.855,"channel_cost":0},"\u9f0e\u4e30":{"new_users":279,"visible_revenue":159181.0,"invisible_revenue":0,"traffic_quality_rate":0.774,"channel_cost":0},"\u745e\u5347":{"new_users":3101,"visible_revenue":1455636.0,"invisible_revenue":0,"traffic_quality_rate":0.603,"channel_cost":0},"\u9038\u54c1":{"new_users":547,"visible_revenue":236610.0,"invisible_revenue":0,"traffic_quality_rate":0.739,"channel_cost":0},"\u9886\u822a":{"new_users":2171,"visible_revenue":930249.0,"invisible_revenue":0,"traffic_quality_rate":0.736,"channel_cost":0},"\u6052\u777f":{"new_users":461,"visible_revenue":329418.0,"invisible_revenue":0,"traffic_quality_rate":0.663,"channel_cost":0},"\u4e07\u6709\u5f15\u529b":{"new_users":387,"visible_revenue":272310.0,"invisible_revenue":0,"traffic_quality_rate":0.875,"channel_cost":0}},"2026-03-09":{"\u65e0\u6781":{"new_users":14723,"visible_revenue":98622.0,"invisible_revenue":5900000.0,"traffic_quality_rate":0.841,"channel_cost":0.0},"\u60a6\u8fbe":{"new_users":4583,"visible_revenue":727781.0,"invisible_revenue":1863223.0,"traffic_quality_rate":0.57,"channel_cost":340075.0},"\u9f0e\u4e30":{"new_users":5249,"visible_revenue":139912.0,"invisible_revenue":1999632.0,"traffic_quality_rate":0.881,"channel_cost":997333.0},"\u745e\u5347":{"new_users":4280,"visible_revenue":1400443.0,"invisible_revenue":1448200.0,"traffic_quality_rate":0.72,"channel_cost":994505.0},"\u9038\u54c1":{"new_users":2534,"visible_revenue":193325.0,"invisible_revenue":1515412.0,"traffic_quality_rate":0.816,"channel_cost":2058642.0},"\u9886\u822a":{"new_users":8889,"visible_revenue":757894.0,"invisible_revenue":3075493.0,"traffic_quality_rate":0.595,"channel_cost":631933.0},"\u6052\u777f":{"new_users":3576,"visible_revenue":264973.0,"invisible_revenue":1550000.0,"traffic_quality_rate":0.742,"channel_cost":951246.0},"\u4e07\u6709\u5f15\u529b":{"new_users":1184,"visible_revenue":215769.0,"invisible_revenue":473943.0,"traffic_quality_rate":0.855,"channel_cost":343907.0}},"2026-03-10":{"\u65e0\u6781":{"new_users":3379,"visible_revenue":71391.0,"invisible_revenue":1700000.0,"traffic_quality_rate":0.624,"channel_cost":0.0},"\u60a6\u8fbe":{"new_users":3483,"visible_revenue":700945.0,"invisible_revenue":1000781.0,"traffic_quality_rate":0.805,"channel_cost":291722.0},"\u9f0e\u4e30":{"new_users":2262,"visible_revenue":131465.0,"invisible_revenue":1247098.0,"traffic_quality_rate":0.659,"channel_cost":1339663.0},"\u745e\u5347":{"new_users":5954,"visible_revenue":1364798.0,"invisible_revenue":930492.0,"traffic_quality_rate":0.777,"channel_cost":634910.0},"\u9038\u54c1":{"new_users":1823,"visible_revenue":137148.0,"invisible_revenue":810000.0,"traffic_quality_rate":0.731,"channel_cost":261508.0},"\u9886\u822a":{"new_users":3495,"visible_revenue":741851.0,"invisible_revenue":1520000.0,"traffic_quality_rate":0.629,"channel_cost":1402792.0},"\u6052\u777f":{"new_users":1756,"visible_revenue":256474.0,"invisible_revenue":716004.0,"traffic_quality_rate":0.756,"channel_cost":0.0},"\u4e07\u6709\u5f15\u529b":{"new_users":733,"visible_revenue":199333.0,"invisible_revenue":238574.0,"traffic_quality_rate":0.627,"channel_cost":122129.0}},"2026-03-11":{"\u65e0\u6781":{"new_users":622,"visible_revenue":51155.0,"invisible_revenue":367730.0,"traffic_quality_rate":0.771,"channel_cost":0.0},"\u60a6\u8fbe":{"new_users":4087,"visible_revenue":751491.0,"invisible_revenue":1689000.0,"traffic_quality_rate":0.867,"channel_cost":152777.0},"\u9f0e\u4e30":{"new_users":3510,"visible_revenue":128928.0,"invisible_revenue":1314992.0,"traffic_quality_rate":0.575,"channel_cost":856657.0},"\u745e\u5347":{"new_users":4678,"visible_revenue":1332030.0,"invisible_revenue":1443800.0,"traffic_quality_rate":0.784,"channel_cost":552863.0},"\u9038\u54c1":{"new_users":2563,"visible_revenue":181956.0,"invisible_revenue":1365140.0,"traffic_quality_rate":0.596,"channel_cost":655222.0},"\u9886\u822a":{"new_users":8701,"visible_revenue":794955.0,"invisible_revenue":2654363.0,"traffic_quality_rate":0.75,"channel_cost":329623.0},"\u6052\u777f":{"new_users":3658,"visible_revenue":254796.0,"invisible_revenue":1605000.0,"traffic_quality_rate":0.825,"channel_cost":0.0},"\u4e07\u6709\u5f15\u529b":{"new_users":770,"visible_revenue":214360.0,"invisible_revenue":110713.0,"traffic_quality_rate":0.617,"channel_cost":62097.0}},"2026-03-12":{"\u65e0\u6781":{"new_users":4742,"visible_revenue":47562.0,"invisible_revenue":3080000.0,"traffic_quality_rate":0.701,"channel_cost":0.0},"\u60a6\u8fbe":{"new_users":2673,"visible_revenue":671344.0,"invisible_revenue":729611.0,"traffic_quality_rate":0.713,"channel_cost":396410.0},"\u9f0e\u4e30":{"new_users":4741,"visible_revenue":138968.0,"invisible_revenue":1945411.0,"traffic_quality_rate":0.786,"channel_cost":568538.0},"\u745e\u5347":{"new_users":8498,"visible_revenue":1204115.0,"invisible_revenue":2088740.0,"traffic_quality_rate":0.584,"channel_cost":673880.0},"\u9038\u54c1":{"new_users":556,"visible_revenue":175701.0,"invisible_revenue":120000.0,"traffic_quality_rate":0.669,"channel_cost":435695.0},"\u9886\u822a":{"new_users":3427,"visible_revenue":752433.0,"invisible_revenue":655888.0,"traffic_quality_rate":0.637,"channel_cost":1568711.0},"\u6052\u777f":{"new_users":1840,"visible_revenue":250454.0,"invisible_revenue":880000.0,"traffic_quality_rate":0.707,"channel_cost":901855.0},"\u4e07\u6709\u5f15\u529b":{"new_users":823,"visible_revenue":196606.0,"invisible_revenue":235184.0,"traffic_quality_rate":0.647,"channel_cost":5000.0}},"2026-03-13":{"\u65e0\u6781":{"new_users":129,"visible_revenue":76403.0,"invisible_revenue":0.0,"traffic_quality_rate":0.873,"channel_cost":0.0},"\u60a6\u8fbe":{"new_users":3501,"visible_revenue":687698.0,"invisible_revenue":1125000.0,"traffic_quality_rate":0.851,"channel_cost":357599.0},"\u9f0e\u4e30":{"new_users":2290,"visible_revenue":143848.0,"invisible_revenue":968000.0,"traffic_quality_rate":0.568,"channel_cost":770854.0},"\u745e\u5347":{"new_users":4434,"visible_revenue":1188292.0,"invisible_revenue":518000.0,"traffic_quality_rate":0.843,"channel_cost":547808.0},"\u9038\u54c1":{"new_users":6654,"visible_revenue":219999.0,"invisible_revenue":2376689.0,"traffic_quality_rate":0.874,"channel_cost":141712.0},"\u9886\u822a":{"new_users":3214,"visible_revenue":807892.0,"invisible_revenue":521247.0,"traffic_quality_rate":0.608,"channel_cost":378920.0},"\u6052\u777f":{"new_users":3073,"visible_revenue":287794.0,"invisible_revenue":1262166.0,"traffic_quality_rate":0.625,"channel_cost":140471.0},"\u4e07\u6709\u5f15\u529b":{"new_users":988,"visible_revenue":240119.0,"invisible_revenue":285443.0,"traffic_quality_rate":0.571,"channel_cost":66239.0}},"2026-03-14":{"\u65e0\u6781":{"new_users":2395,"visible_revenue":51439.0,"invisible_revenue":1240000.0,"traffic_quality_rate":0.895,"channel_cost":0.0},"\u60a6\u8fbe":{"new_users":3472,"visible_revenue":760567.0,"invisible_revenue":1260342.0,"traffic_quality_rate":0.824,"channel_cost":23578.0},"\u9f0e\u4e30":{"new_users":5127,"visible_revenue":163709.0,"invisible_revenue":2471153.0,"traffic_quality_rate":0.698,"channel_cost":786933.0},"\u745e\u5347":{"new_users":3921,"visible_revenue":1246878.0,"invisible_revenue":291750.0,"traffic_quality_rate":0.898,"channel_cost":455460.0},"\u9038\u54c1":{"new_users":2394,"visible_revenue":243492.0,"invisible_revenue":915000.0,"traffic_quality_rate":0.801,"channel_cost":168452.0},"\u9886\u822a":{"new_users":2727,"visible_revenue":973641.0,"invisible_revenue":746145.0,"traffic_quality_rate":0.654,"channel_cost":275460.0},"\u6052\u777f":{"new_users":4164,"visible_revenue":295102.0,"invisible_revenue":1330000.0,"traffic_quality_rate":0.753,"channel_cost":0.0},"\u4e07\u6709\u5f15\u529b":{"new_users":3062,"visible_revenue":311461.0,"invisible_revenue":1182125.0,"traffic_quality_rate":0.812,"channel_cost":43111.0}},"2026-03-15":{"\u65e0\u6781":{"new_users":97,"visible_revenue":66216.0,"invisible_revenue":0,"traffic_quality_rate":0.754,"channel_cost":0},"\u60a6\u8fbe":{"new_users":1517,"visible_revenue":757659.0,"invisible_revenue":0,"traffic_quality_rate":0.848,"channel_cost":0},"\u9f0e\u4e30":{"new_users":251,"visible_revenue":158294.0,"invisible_revenue":0,"traffic_quality_rate":0.886,"channel_cost":0},"\u745e\u5347":{"new_users":1696,"visible_revenue":1133749.0,"invisible_revenue":0,"traffic_quality_rate":0.615,"channel_cost":0},"\u9038\u54c1":{"new_users":502,"visible_revenue":237473.0,"invisible_revenue":0,"traffic_quality_rate":0.786,"channel_cost":0},"\u9886\u822a":{"new_users":1537,"visible_revenue":913698.0,"invisible_revenue":0,"traffic_quality_rate":0.592,"channel_cost":0},"\u6052\u777f":{"new_users":761,"visible_revenue":308509.0,"invisible_revenue":0,"traffic_quality_rate":0.636,"channel_cost":0},"\u4e07\u6709\u5f15\u529b":{"new_users":651,"visible_revenue":308160.0,"invisible_revenue":0,"traffic_quality_rate":0.767,"channel_cost":0}},"2026-03-16":{"\u65e0\u6781":{"new_users":1564,"visible_revenue":75718.0,"invisible_revenue":746427.0,"traffic_quality_rate":0.754,"channel_cost":0.0},"\u60a6\u8fbe":{"new_users":5644,"visible_revenue":691790.0,"invisible_revenue":2092584.0,"traffic_quality_rate":0.877,"channel_cost":318959.0},"\u9f0e\u4e30":{"new_users":3098,"visible_revenue":138065.0,"invisible_revenue":1745515.0,"traffic_quality_rate":0.801,"channel_cost":80547.0},"\u745e\u5347":{"new_users":8129,"visible_revenue":953387.0,"invisible_revenue":3866893.0,"traffic_quality_rate":0.689,"channel_cost":804957.0},"\u9038\u54c1":{"new_users":1939,"visible_revenue":198908.0,"invisible_revenue":680167.0,"traffic_quality_rate":0.655,"channel_cost":400988.0},"\u9886\u822a":{"new_users":6058,"visible_revenue":757200.0,"invisible_revenue":2647620.0,"traffic_quality_rate":0.813,"channel_cost":502734.0},"\u6052\u777f":{"new_users":6177,"visible_revenue":273960.0,"invisible_revenue":3880000.0,"traffic_quality_rate":0.71,"channel_cost":178530.0},"\u4e07\u6709\u5f15\u529b":{"new_users":666,"visible_revenue":217191.0,"invisible_revenue":39523.0,"traffic_quality_rate":0.899,"channel_cost":0.0}},"2026-03-17":{"\u65e0\u6781":{"new_users":3436,"visible_revenue":67429.0,"invisible_revenue":2242400.0,"traffic_quality_rate":0.625,"channel_cost":0.0},"\u60a6\u8fbe":{"new_users":1518,"visible_revenue":694352.0,"invisible_revenue":189200.0,"traffic_quality_rate":0.877,"channel_cost":825779.0},"\u9f0e\u4e30":{"new_users":6714,"visible_revenue":135575.0,"invisible_revenue":2597365.0,"traffic_quality_rate":0.858,"channel_cost":1077927.0},"\u745e\u5347":{"new_users":5127,"visible_revenue":976762.0,"invisible_revenue":1804533.0,"traffic_quality_rate":0.605,"channel_cost":1516998.0},"\u9038\u54c1":{"new_users":765,"visible_revenue":182916.0,"invisible_revenue":136000.0,"traffic_quality_rate":0.796,"channel_cost":677148.0},"\u9886\u822a":{"new_users":4845,"visible_revenue":756521.0,"invisible_revenue":1514000.0,"traffic_quality_rate":0.896,"channel_cost":819369.0},"\u6052\u777f":{"new_users":1671,"visible_revenue":266313.0,"invisible_revenue":498620.0,"traffic_quality_rate":0.553,"channel_cost":475391.0},"\u4e07\u6709\u5f15\u529b":{"new_users":536,"visible_revenue":221342.0,"invisible_revenue":4000.0,"traffic_quality_rate":0.655,"channel_cost":125734.0}},"2026-03-18":{"\u65e0\u6781":{"new_users":10016,"visible_revenue":51174.0,"invisible_revenue":4510000.0,"traffic_quality_rate":0.879,"channel_cost":0.0},"\u60a6\u8fbe":{"new_users":2242,"visible_revenue":661716.0,"invisible_revenue":775000.0,"traffic_quality_rate":0.59,"channel_cost":61765.0},"\u9f0e\u4e30":{"new_users":2166,"visible_revenue":126565.0,"invisible_revenue":1290875.0,"traffic_quality_rate":0.744,"channel_cost":607172.0},"\u745e\u5347":{"new_users":4783,"visible_revenue":912841.0,"invisible_revenue":1857000.0,"traffic_quality_rate":0.762,"channel_cost":1113507.0},"\u9038\u54c1":{"new_users":4447,"visible_revenue":166810.0,"invisible_revenue":1800000.0,"traffic_quality_rate":0.621,"channel_cost":163864.0},"\u9886\u822a":{"new_users":5053,"visible_revenue":764215.0,"invisible_revenue":1574067.0,"traffic_quality_rate":0.642,"channel_cost":670914.0},"\u6052\u777f":{"new_users":4457,"visible_revenue":264036.0,"invisible_revenue":1980000.0,"traffic_quality_rate":0.867,"channel_cost":0.0},"\u4e07\u6709\u5f15\u529b":{"new_users":508,"visible_revenue":210387.0,"invisible_revenue":0.0,"traffic_quality_rate":0.582,"channel_cost":9222.0}},"2026-03-19":{"\u65e0\u6781":{"new_users":1124,"visible_revenue":69037.0,"invisible_revenue":520000.0,"traffic_quality_rate":0.647,"channel_cost":0.0},"\u60a6\u8fbe":{"new_users":3133,"visible_revenue":656160.0,"invisible_revenue":1575000.0,"traffic_quality_rate":0.82,"channel_cost":351550.0},"\u9f0e\u4e30":{"new_users":3902,"visible_revenue":121985.0,"invisible_revenue":1681094.0,"traffic_quality_rate":0.642,"channel_cost":504302.0},"\u745e\u5347":{"new_users":2849,"visible_revenue":855120.0,"invisible_revenue":389376.0,"traffic_quality_rate":0.743,"channel_cost":466014.0},"\u9038\u54c1":{"new_users":1130,"visible_revenue":162839.0,"invisible_revenue":428000.0,"traffic_quality_rate":0.553,"channel_cost":220328.0},"\u9886\u822a":{"new_users":3065,"visible_revenue":711657.0,"invisible_revenue":1345232.0,"traffic_quality_rate":0.859,"channel_cost":614200.0},"\u6052\u777f":{"new_users":1763,"visible_revenue":249666.0,"invisible_revenue":460000.0,"traffic_quality_rate":0.741,"channel_cost":1007638.0},"\u4e07\u6709\u5f15\u529b":{"new_users":463,"visible_revenue":192855.0,"invisible_revenue":0.0,"traffic_quality_rate":0.754,"channel_cost":12433.0}},"2026-03-20":{"\u65e0\u6781":{"new_users":4018,"visible_revenue":107032.0,"invisible_revenue":2440000.0,"traffic_quality_rate":0.595,"channel_cost":0.0},"\u60a6\u8fbe":{"new_users":2664,"visible_revenue":679271.0,"invisible_revenue":826153.0,"traffic_quality_rate":0.865,"channel_cost":378455.0},"\u9f0e\u4e30":{"new_users":8290,"visible_revenue":139936.0,"invisible_revenue":3380000.0,"traffic_quality_rate":0.851,"channel_cost":453784.0},"\u745e\u5347":{"new_users":2321,"visible_revenue":837498.0,"invisible_revenue":99000.0,"traffic_quality_rate":0.624,"channel_cost":275452.0},"\u9038\u54c1":{"new_users":1202,"visible_revenue":187564.0,"invisible_revenue":519990.0,"traffic_quality_rate":0.586,"channel_cost":296419.0},"\u9886\u822a":{"new_users":12332,"visible_revenue":788394.0,"invisible_revenue":4490717.0,"traffic_quality_rate":0.859,"channel_cost":147605.0},"\u6052\u777f":{"new_users":1197,"visible_revenue":254516.0,"invisible_revenue":380000.0,"traffic_quality_rate":0.767,"channel_cost":0.0},"\u4e07\u6709\u5f15\u529b":{"new_users":362,"visible_revenue":228924.0,"invisible_revenue":0.0,"traffic_quality_rate":0.875,"channel_cost":78163.0}},"2026-03-21":{"\u65e0\u6781":{"new_users":6126,"visible_revenue":63394.0,"invisible_revenue":2450000.0,"traffic_quality_rate":0.892,"channel_cost":0.0},"\u60a6\u8fbe":{"new_users":6284,"visible_revenue":708480.0,"invisible_revenue":1940000.0,"traffic_quality_rate":0.858,"channel_cost":90637.0},"\u9f0e\u4e30":{"new_users":3640,"visible_revenue":155431.0,"invisible_revenue":2390899.0,"traffic_quality_rate":0.808,"channel_cost":0.0},"\u745e\u5347":{"new_users":2105,"visible_revenue":932659.0,"invisible_revenue":238000.0,"traffic_quality_rate":0.876,"channel_cost":256484.0},"\u9038\u54c1":{"new_users":1592,"visible_revenue":215968.0,"invisible_revenue":458000.0,"traffic_quality_rate":0.852,"channel_cost":84127.0},"\u9886\u822a":{"new_users":4750,"visible_revenue":925209.0,"invisible_revenue":1076702.0,"traffic_quality_rate":0.643,"channel_cost":205868.0},"\u6052\u777f":{"new_users":1456,"visible_revenue":308777.0,"invisible_revenue":312424.0,"traffic_quality_rate":0.588,"channel_cost":181406.0},"\u4e07\u6709\u5f15\u529b":{"new_users":3205,"visible_revenue":302045.0,"invisible_revenue":1008085.0,"traffic_quality_rate":0.851,"channel_cost":8084.0}},"2026-03-22":{"\u65e0\u6781":{"new_users":93,"visible_revenue":56140.0,"invisible_revenue":0,"traffic_quality_rate":0.836,"channel_cost":0},"\u60a6\u8fbe":{"new_users":1449,"visible_revenue":742295.0,"invisible_revenue":0,"traffic_quality_rate":0.657,"channel_cost":0},"\u9f0e\u4e30":{"new_users":338,"visible_revenue":143923.0,"invisible_revenue":0,"traffic_quality_rate":0.63,"channel_cost":0},"\u745e\u5347":{"new_users":1312,"visible_revenue":918932.0,"invisible_revenue":0,"traffic_quality_rate":0.618,"channel_cost":0},"\u9038\u54c1":{"new_users":345,"visible_revenue":192459.0,"invisible_revenue":0,"traffic_quality_rate":0.853,"channel_cost":0},"\u9886\u822a":{"new_users":2315,"visible_revenue":904427.0,"invisible_revenue":0,"traffic_quality_rate":0.648,"channel_cost":0},"\u6052\u777f":{"new_users":621,"visible_revenue":286221.0,"invisible_revenue":0,"traffic_quality_rate":0.69,"channel_cost":0},"\u4e07\u6709\u5f15\u529b":{"new_users":657,"visible_revenue":255278.0,"invisible_revenue":0,"traffic_quality_rate":0.738,"channel_cost":0}},"2026-03-23":{"\u65e0\u6781":{"new_users":4400,"visible_revenue":81261.0,"invisible_revenue":1660000.0,"traffic_quality_rate":0.59,"channel_cost":0.0},"\u60a6\u8fbe":{"new_users":3897,"visible_revenue":664749.0,"invisible_revenue":855027.0,"traffic_quality_rate":0.612,"channel_cost":46041.0},"\u9f0e\u4e30":{"new_users":5689,"visible_revenue":131764.0,"invisible_revenue":2094932.0,"traffic_quality_rate":0.643,"channel_cost":555548.0},"\u745e\u5347":{"new_users":2653,"visible_revenue":781217.0,"invisible_revenue":953000.0,"traffic_quality_rate":0.702,"channel_cost":579953.0},"\u9038\u54c1":{"new_users":6239,"visible_revenue":163446.0,"invisible_revenue":2580000.0,"traffic_quality_rate":0.66,"channel_cost":253932.0},"\u9886\u822a":{"new_users":2672,"visible_revenue":752743.0,"invisible_revenue":503654.0,"traffic_quality_rate":0.729,"channel_cost":26582.0},"\u6052\u777f":{"new_users":569,"visible_revenue":235735.0,"invisible_revenue":70000.0,"traffic_quality_rate":0.752,"channel_cost":0.0},"\u4e07\u6709\u5f15\u529b":{"new_users":578,"visible_revenue":189291.0,"invisible_revenue":150000.0,"traffic_quality_rate":0.798,"channel_cost":58181.0}},"2026-03-24":{"\u65e0\u6781":{"new_users":2083,"visible_revenue":63271.0,"invisible_revenue":1422500.0,"traffic_quality_rate":0.874,"channel_cost":0.0},"\u60a6\u8fbe":{"new_users":1589,"visible_revenue":714527.0,"invisible_revenue":62500.0,"traffic_quality_rate":0.802,"channel_cost":564638.0},"\u9f0e\u4e30":{"new_users":4036,"visible_revenue":124999.0,"invisible_revenue":1637472.0,"traffic_quality_rate":0.785,"channel_cost":393767.0},"\u745e\u5347":{"new_users":1566,"visible_revenue":782796.0,"invisible_revenue":70000.0,"traffic_quality_rate":0.574,"channel_cost":483511.0},"\u9038\u54c1":{"new_users":1018,"visible_revenue":143450.0,"invisible_revenue":320000.0,"traffic_quality_rate":0.666,"channel_cost":412020.0},"\u9886\u822a":{"new_users":3535,"visible_revenue":722423.0,"invisible_revenue":1267226.0,"traffic_quality_rate":0.847,"channel_cost":386399.0},"\u6052\u777f":{"new_users":3958,"visible_revenue":238595.0,"invisible_revenue":1510000.0,"traffic_quality_rate":0.655,"channel_cost":190332.0},"\u4e07\u6709\u5f15\u529b":{"new_users":313,"visible_revenue":177198.0,"invisible_revenue":0.0,"traffic_quality_rate":0.693,"channel_cost":100294.0}},"2026-03-25":{"\u65e0\u6781":{"new_users":3771,"visible_revenue":52900.0,"invisible_revenue":1950000.0,"traffic_quality_rate":0.653,"channel_cost":0.0},"\u60a6\u8fbe":{"new_users":2613,"visible_revenue":716142.0,"invisible_revenue":966900.0,"traffic_quality_rate":0.697,"channel_cost":339044.0},"\u9f0e\u4e30":{"new_users":8650,"visible_revenue":124829.0,"invisible_revenue":3296460.0,"traffic_quality_rate":0.787,"channel_cost":690750.0},"\u745e\u5347":{"new_users":2007,"visible_revenue":766291.0,"invisible_revenue":42000.0,"traffic_quality_rate":0.765,"channel_cost":665629.0},"\u9038\u54c1":{"new_users":345,"visible_revenue":143080.0,"invisible_revenue":53342.0,"traffic_quality_rate":0.742,"channel_cost":269747.0},"\u9886\u822a":{"new_users":2037,"visible_revenue":713742.0,"invisible_revenue":740907.0,"traffic_quality_rate":0.65,"channel_cost":856282.0},"\u6052\u777f":{"new_users":489,"visible_revenue":225293.0,"invisible_revenue":30000.0,"traffic_quality_rate":0.753,"channel_cost":433271.0},"\u4e07\u6709\u5f15\u529b":{"new_users":392,"visible_revenue":179799.0,"invisible_revenue":0.0,"traffic_quality_rate":0.713,"channel_cost":49195.0}},"2026-03-26":{"\u65e0\u6781":{"new_users":3142,"visible_revenue":47564.0,"invisible_revenue":1580000.0,"traffic_quality_rate":0.625,"channel_cost":0.0},"\u60a6\u8fbe":{"new_users":5848,"visible_revenue":671873.0,"invisible_revenue":2300068.0,"traffic_quality_rate":0.865,"channel_cost":104258.0},"\u9f0e\u4e30":{"new_users":1585,"visible_revenue":121260.0,"invisible_revenue":551969.0,"traffic_quality_rate":0.609,"channel_cost":1194677.0},"\u745e\u5347":{"new_users":1506,"visible_revenue":733218.0,"invisible_revenue":270197.0,"traffic_quality_rate":0.73,"channel_cost":156637.0},"\u9038\u54c1":{"new_users":891,"visible_revenue":142729.0,"invisible_revenue":270000.0,"traffic_quality_rate":0.667,"channel_cost":384926.0},"\u9886\u822a":{"new_users":1974,"visible_revenue":743891.0,"invisible_revenue":85000.0,"traffic_quality_rate":0.813,"channel_cost":1201744.0},"\u6052\u777f":{"new_users":736,"visible_revenue":228677.0,"invisible_revenue":105000.0,"traffic_quality_rate":0.629,"channel_cost":0.0},"\u4e07\u6709\u5f15\u529b":{"new_users":277,"visible_revenue":169352.0,"invisible_revenue":0.0,"traffic_quality_rate":0.559,"channel_cost":28496.0}},"2026-03-27":{"\u65e0\u6781":{"new_users":6943,"visible_revenue":59093.0,"invisible_revenue":4040000.0,"traffic_quality_rate":0.716,"channel_cost":0.0},"\u60a6\u8fbe":{"new_users":4550,"visible_revenue":694725.0,"invisible_revenue":1185976.0,"traffic_quality_rate":0.575,"channel_cost":329167.0},"\u9f0e\u4e30":{"new_users":237,"visible_revenue":125256.0,"invisible_revenue":0.0,"traffic_quality_rate":0.77,"channel_cost":193932.0},"\u745e\u5347":{"new_users":1147,"visible_revenue":702381.0,"invisible_revenue":0.0,"traffic_quality_rate":0.794,"channel_cost":539042.0},"\u9038\u54c1":{"new_users":2288,"visible_revenue":152980.0,"invisible_revenue":995000.0,"traffic_quality_rate":0.635,"channel_cost":433688.0},"\u9886\u822a":{"new_users":5991,"visible_revenue":722826.0,"invisible_revenue":2016477.0,"traffic_quality_rate":0.552,"channel_cost":799974.0},"\u6052\u777f":{"new_users":521,"visible_revenue":224369.0,"invisible_revenue":2250.0,"traffic_quality_rate":0.82,"channel_cost":507066.0},"\u4e07\u6709\u5f15\u529b":{"new_users":296,"visible_revenue":193988.0,"invisible_revenue":0.0,"traffic_quality_rate":0.699,"channel_cost":19943.0}},"2026-03-28":{"\u65e0\u6781":{"new_users":2896,"visible_revenue":47684.0,"invisible_revenue":1750000.0,"traffic_quality_rate":0.885,"channel_cost":0.0},"\u60a6\u8fbe":{"new_users":3968,"visible_revenue":763076.0,"invisible_revenue":1200000.0,"traffic_quality_rate":0.568,"channel_cost":89824.0},"\u9f0e\u4e30":{"new_users":9802,"visible_revenue":143727.0,"invisible_revenue":5625487.0,"traffic_quality_rate":0.847,"channel_cost":1107529.0},"\u745e\u5347":{"new_users":2362,"visible_revenue":775907.0,"invisible_revenue":437000.0,"traffic_quality_rate":0.83,"channel_cost":70170.0},"\u9038\u54c1":{"new_users":1863,"visible_revenue":166445.0,"invisible_revenue":680000.0,"traffic_quality_rate":0.896,"channel_cost":102221.0},"\u9886\u822a":{"new_users":6497,"visible_revenue":831298.0,"invisible_revenue":2241248.0,"traffic_quality_rate":0.883,"channel_cost":0.0},"\u6052\u777f":{"new_users":672,"visible_revenue":252379.0,"invisible_revenue":20000.0,"traffic_quality_rate":0.764,"channel_cost":0.0},"\u4e07\u6709\u5f15\u529b":{"new_users":2772,"visible_revenue":225183.0,"invisible_revenue":1000000.0,"traffic_quality_rate":0.727,"channel_cost":440.0}},"2026-03-29":{"\u65e0\u6781":{"new_users":143,"visible_revenue":59741.0,"invisible_revenue":0.0,"traffic_quality_rate":0.742,"channel_cost":0.0},"\u60a6\u8fbe":{"new_users":1879,"visible_revenue":758780.0,"invisible_revenue":0.0,"traffic_quality_rate":0.81,"channel_cost":0.0},"\u9f0e\u4e30":{"new_users":289,"visible_revenue":146954.0,"invisible_revenue":0.0,"traffic_quality_rate":0.641,"channel_cost":0.0},"\u745e\u5347":{"new_users":1279,"visible_revenue":753861.0,"invisible_revenue":0.0,"traffic_quality_rate":0.773,"channel_cost":0.0},"\u9038\u54c1":{"new_users":374,"visible_revenue":161373.0,"invisible_revenue":0.0,"traffic_quality_rate":0.732,"channel_cost":0.0},"\u9886\u822a":{"new_users":1787,"visible_revenue":830398.0,"invisible_revenue":0.0,"traffic_quality_rate":0.646,"channel_cost":0.0},"\u6052\u777f":{"new_users":370,"visible_revenue":248257.0,"invisible_revenue":0.0,"traffic_quality_rate":0.65,"channel_cost":0.0},"\u4e07\u6709\u5f15\u529b":{"new_users":385,"visible_revenue":223399.0,"invisible_revenue":0.0,"traffic_quality_rate":0.662,"channel_cost":0.0}}},"grand_total":{"new_users":686146,"visible_revenue":104721466.0,"invisible_revenue":237481249.0,"total_revenue":342202715.0,"traffic_quality_rate":0.725,"channel_cost":74442926.0,"roi":4.6,"cost_per_user":108.49}};
+var PROJS=D.projects;
+var COLORS=["#3b82f6","#22c55e","#f97316","#a855f7","#06b6d4","#ec4899","#eab308","#64748b"];
+var DEPTS=D.departments;
+
+function fmt(n){if(n==null)return"—";if(Math.abs(n)>=1e8)return(n/1e8).toFixed(2)+"\u4ebf";if(Math.abs(n)>=1e4)return(n/1e4).toFixed(2)+"\u4e07";return n.toFixed(0)+"\u5143"}
+function fmtN(n){if(n==null)return"—";if(n>=1e4)return(n/1e4).toFixed(1)+"\u4e07";return n.toLocaleString()}
+function pct(v){if(v==null)return"—";return(v*100).toFixed(1)+"%"}
+
+var state={view:"L1"};
+function go(v,a,b){state={view:v,a:a||null,b:b||null};render();window.scrollTo(0,0)}
+
+function render(){
+  var el=document.getElementById("app");
+  if(state.view==="L1")L1(el);
+  else if(state.view==="L2")L2(el,state.a);
+  else if(state.view==="L3")L3(el,state.a);
+  else if(state.view==="L4")L4(el,state.a);
+}
+
+// ===== L1: 渠道中心总览 =====
+function L1(el){
+  var g=D.grand_total;
+  var h="";
+  h+='<div class="hdr"><div><h1>\u6e20\u9053\u4e2d\u5fc3 \u00b7 \u7ecf\u8425\u603b\u89c8</h1><span class="sample-tag">\u793a\u4f8b\u6570\u636e\uff0c\u5f85\u66ff\u6362</span><div class="sub">2026\u5e743\u6708 \u00b7 \u6570\u636e\u622a\u81f33/28</div></div></div>';
+  h+='<div class="bc"><span class="cur">\u6e20\u9053\u4e2d\u5fc3\u603b\u89c8</span></div>';
+
+  // KPIs
+  h+='<div class="kpi-row">';
+  h+=mkK("\u603b\u65b0\u589e\u7528\u6237","c1",fmtN(g.new_users),"\u672c\u6708\u5168\u90e8\u9879\u76ee\u7ebf");
+  h+=mkK("\u53ef\u89c1\u6536\u5165","c2",'<span class="green">'+fmt(g.visible_revenue)+"</span>","\u5145\u503c\u7b49\u76f4\u63a5\u8f6c\u5316");
+  h+=mkK("\u4e0d\u53ef\u89c1\u6536\u5165(\u5e7f\u544a\u4ef7\u503c)","c3",fmt(g.invisible_revenue),"\u5e7f\u544a\u4ef7\u503c\u7b49\u95f4\u63a5\u8d21\u732e");
+  h+=mkK("\u6d41\u91cf\u8d28\u91cf\u5408\u683c\u7387","c4",'<span class="yellow">'+pct(g.traffic_quality_rate)+"</span>","\u52a0\u6743\u5e73\u5747");
+  h+=mkK("\u6e20\u9053\u6295\u5165","c5",fmt(g.channel_cost),"\u672c\u6708\u6e20\u9053\u652f\u51fa\u603b\u989d");
+  h+=mkK("ROI(\u6295\u4ea7\u6bd4)","c6",'<span class="cyan">'+g.roi.toFixed(1)+"x</span>","\u603b\u6536\u5165/\u6e20\u9053\u6295\u5165 | \u5355\u7528\u6237\u6210\u672c "+fmt(g.cost_per_user));
+  h+='</div>';
+
+  // Project lines
+  h+='<div class="sec-title">\u9879\u76ee\u7ebf\u603b\u89c8\uff08\u70b9\u51fb\u8fdb\u5165\uff09</div><div class="cards">';
+  // 北斗
+  h+='<div class="card" onclick="go(\'L2\',\'\u5317\u6597\u96c6\u56e2\')">';
+  h+='<div class="ch"><span class="cn">\u5317\u6597\u96c6\u56e2</span><span class="badge b-live">\u8fd0\u8425\u4e2d</span></div>';
+  h+='<div class="cs">\u65b0\u589e <b>'+fmtN(g.new_users)+'</b> \u00b7 \u53ef\u89c1\u6536\u5165 <b class="green">'+fmt(g.visible_revenue)+'</b></div>';
+  h+='<div class="cs">8\u4e2a\u5b50\u9879\u76ee \u00b7 \u6e20\u9053\u6295\u5165 '+fmt(g.channel_cost)+' \u00b7 ROI '+g.roi.toFixed(1)+'x</div>';
+  h+='<div class="bar"><div class="bar-f" style="width:95%;background:linear-gradient(90deg,var(--green),var(--cyan))"></div></div></div>';
+  // SEO
+  h+='<div class="card off"><div class="ch"><span class="cn">SEO\u7ad9\u957f\u5b75\u5316</span><span class="badge b-soon">\u5373\u5c06\u4ea7\u51fa</span></div>';
+  h+='<div class="cs">\u9884\u8ba1\u4e0b\u6708\u5f00\u59cb\u4ea7\u51fa\u8425\u6536\u6570\u636e</div>';
+  h+='<div class="bar"><div class="bar-f" style="width:80%;background:linear-gradient(90deg,var(--yellow),var(--orange))"></div></div></div>';
+  // 折扣中心
+  h+='<div class="card off"><div class="ch"><span class="cn">\u6298\u6263\u4e2d\u5fc3</span><span class="badge b-dev">\u5b75\u5316\u4e2d</span></div>';
+  h+='<div class="cs">\u8d1f\u8d23\u4eba\uff1a\u7b80\u821f \u00b7 \u4ea7\u54c1\u7ecf\u7406\uff1a\u9ad8\u6b4c \u00b7 \u6280\u672f\u6267\u884c\uff1a\u9e7f\u5929\u5b87</div>';
+  h+='<div class="cs">\u81ea\u5efa\u7ad9\u70b9\u9879\u76ee \u00b7 \u5c1a\u672a\u8fdb\u5165\u8425\u4e1a\u9636\u6bb5</div>';
+  h+='<div class="bar"><div class="bar-f" style="width:30%;background:var(--text2)"></div></div></div>';
+  // 壳App孵化
+  h+='<div class="card off"><div class="ch"><span class="cn">\u58f3App\u5b75\u5316</span><span class="badge b-dev">\u5b75\u5316\u4e2d</span></div>';
+  h+='<div class="cs">\u8d1f\u8d23\u4eba\uff1a\u8d75\u5c18 \u00b7 \u9879\u76ee\u6267\u884c\uff1a\u6b27\u7ef4\u7ef4</div>';
+  h+='<div class="cs">\u81ea\u5efaApp\u9879\u76ee \u00b7 \u5c1a\u672a\u8fdb\u5165\u8425\u4e1a\u9636\u6bb5</div>';
+  h+='<div class="bar"><div class="bar-f" style="width:20%;background:var(--text2)"></div></div></div>';
+  // 游戏投放+自媒体矩阵
+  h+='<div class="card off"><div class="ch"><span class="cn">\u6e38\u620f\u6295\u653e+\u81ea\u5a92\u4f53\u77e9\u9635</span><span class="badge b-dev">\u5b75\u5316\u4e2d</span></div>';
+  h+='<div class="cs">\u8d1f\u8d23\u4eba\uff1a\u91d1\u7075</div>';
+  h+='<div class="cs">\u6e38\u620f\u6295\u653e\u4e0e\u81ea\u5a92\u4f53\u77e9\u9635\u8fd0\u8425</div>';
+  h+='<div class="bar"><div class="bar-f" style="width:15%;background:var(--text2)"></div></div></div>';
+  // TG项目孵化
+  h+='<div class="card off"><div class="ch"><span class="cn">TG\u9879\u76ee\u5b75\u5316</span><span class="badge b-dev">\u5b75\u5316\u4e2d</span></div>';
+  h+='<div class="cs">\u8d1f\u8d23\u4eba\uff1aOwen</div>';
+  h+='<div class="cs">Telegram\u6e20\u9053\u9879\u76ee\u5b75\u5316\u4e2d</div>';
+  h+='<div class="bar"><div class="bar-f" style="width:15%;background:var(--text2)"></div></div></div>';
+  // 精品导航
+  h+='<div class="card off"><div class="ch"><span class="cn">\u7cbe\u54c1\u5bfc\u822a</span><span class="badge b-dev">\u5f85\u542f\u52a8</span></div>';
+  h+='<div class="cs">\u8d1f\u8d23\u4eba\uff1a\u5f85\u5b9a</div>';
+  h+='<div class="cs">\u7cbe\u54c1\u5bfc\u822a\u7ad9\u70b9\u9879\u76ee</div>';
+  h+='<div class="bar"><div class="bar-f" style="width:5%;background:var(--text2)"></div></div></div>';
+  // 自带渠道孵化
+  h+='<div class="card off"><div class="ch"><span class="cn">\u81ea\u5e26\u6e20\u9053\u5b75\u5316</span><span class="badge b-dev">\u5b75\u5316\u4e2d</span></div>';
+  h+='<div class="cs">\u8d1f\u8d23\u4eba\uff1a\u738b\u5143\u5143</div>';
+  h+='<div class="cs">\u81ea\u5e26\u6e20\u9053\u8d44\u6e90\u5b75\u5316</div>';
+  h+='<div class="bar"><div class="bar-f" style="width:10%;background:var(--text2)"></div></div></div>';
+  h+='</div>';
+
+  // Trend chart
+  var dates=Object.keys(D.daily).sort();
+  var trend=[];
+  for(var i=0;i<dates.length;i++){
+    var dd=D.daily[dates[i]];var nu=0,vr=0,ir=0,cc=0;
+    for(var p in dd){nu+=dd[p].new_users;vr+=dd[p].visible_revenue;ir+=dd[p].invisible_revenue;cc+=dd[p].channel_cost}
+    trend.push({date:dates[i],new_users:nu,visible:vr,invisible:ir,cost:cc,total:vr+ir});
+  }
+  h+='<div class="g1"><div class="box"><div class="bt"><span class="dot" style="background:var(--cyan)"></span>\u6bcf\u65e5\u65b0\u589e\u7528\u6237\u8d8b\u52bf</div>';
+  h+=trendLine(trend,"new_users","#06b6d4");
+  h+='</div></div>';
+  h+='<div class="g2"><div class="box"><div class="bt"><span class="dot" style="background:var(--green)"></span>\u6bcf\u65e5\u6536\u5165\u8d8b\u52bf\uff08\u53ef\u89c1+\u4e0d\u53ef\u89c1\uff09</div>';
+  h+=dualLine(trend);
+  h+='</div>';
+  h+='<div class="box"><div class="bt"><span class="dot" style="background:var(--orange)"></span>\u6e20\u9053\u6295\u5165\u8d8b\u52bf</div>';
+  h+=trendLine(trend,"cost","#f97316");
+  h+='</div></div>';
+
+  // Department overview
+  h+='<div class="sec-title">\u90e8\u95e8\u7ef4\u5ea6\uff08\u70b9\u51fb\u67e5\u770b\uff09</div><div class="cards">';
+  for(var i=0;i<DEPTS.length;i++){
+    h+='<div class="card" onclick="go(\'L4\',\''+DEPTS[i]+'\')" style="padding:12px 14px">';
+    h+='<div class="cn" style="font-size:13px">'+DEPTS[i]+'</div>';
+    h+='<div class="cs">\u6d41\u91cf\u8d21\u732e\u3001\u6210\u672c\u5206\u6446\u5f85\u586b\u5145</div>';
+    h+='</div>';
+  }
+  h+='</div>';
+  el.innerHTML=h;
+}
+
+// ===== L2: 北斗集团 =====
+function L2(el,name){
+  var h="";
+  h+='<div class="hdr"><div><h1>\u5317\u6597\u96c6\u56e2 \u00b7 \u9879\u76ee\u603b\u89c8</h1><span class="sample-tag">\u793a\u4f8b\u6570\u636e</span></div></div>';
+  h+='<div class="bc"><a onclick="go(\'L1\')">\u6e20\u9053\u4e2d\u5fc3</a> \u203a <span class="cur">\u5317\u6597\u96c6\u56e2</span></div>';
+
+  var g=D.grand_total;
+  h+='<div class="kpi-row">';
+  h+=mkK("\u603b\u65b0\u589e","c1",fmtN(g.new_users),"8\u4e2a\u5b50\u9879\u76ee\u5408\u8ba1");
+  h+=mkK("\u53ef\u89c1\u6536\u5165","c2",'<span class="green">'+fmt(g.visible_revenue)+"</span>","\u5145\u503c\u7b49\u76f4\u63a5\u8f6c\u5316");
+  h+=mkK("\u5e7f\u544a\u4ef7\u503c","c3",fmt(g.invisible_revenue),"\u4e0d\u53ef\u89c1\u6536\u5165");
+  h+=mkK("\u6e20\u9053\u6295\u5165","c5",fmt(g.channel_cost),"ROI "+g.roi.toFixed(1)+"x");
+  h+=mkK("\u5e73\u5747\u8d28\u91cf\u7387","c4",pct(g.traffic_quality_rate),"\u52a0\u6743\u5e73\u5747");
+  h+=mkK("\u5355\u7528\u6237\u6210\u672c","c6",fmt(g.cost_per_user),"");
+  h+='</div>';
+
+  // Project cards sorted by new_users
+  var sorted=PROJS.slice().sort(function(a,b){return(D.monthly[b].new_users||0)-(D.monthly[a].new_users||0)});
+  h+='<div class="cards">';
+  for(var i=0;i<sorted.length;i++){
+    var p=sorted[i],m=D.monthly[p];
+    var share=g.new_users>0?m.new_users/g.new_users:0;
+    h+='<div class="card" onclick="go(\'L3\',\''+p+'\')">';
+    h+='<div class="ch"><span class="cn">'+p+'</span><span class="badge b-live">\u8fd0\u8425\u4e2d</span></div>';
+    h+='<div class="cs">\u65b0\u589e <b>'+fmtN(m.new_users)+'</b> \u00b7 \u8d28\u91cf\u7387 <b class="yellow">'+pct(m.traffic_quality_rate)+'</b></div>';
+    h+='<div class="cs">\u6e20\u9053\u6295\u5165 '+fmt(m.channel_cost)+' \u00b7 ROI '+(m.roi||0).toFixed(1)+'x</div>';
+    h+='<div class="bar"><div class="bar-f" style="width:'+(share*100)+'%;background:'+COLORS[i%8]+'"></div></div></div>';
+  }
+  h+='</div>';
+
+  // Table
+  h+='<div class="tw"><h3>\u5404\u5b50\u9879\u76ee\u7ecf\u8425\u660e\u7ec6\uff08\u70b9\u51fb\u4e0b\u94bb\uff09</h3><table><thead><tr>';
+  h+='<th>\u9879\u76ee</th><th>\u65b0\u589e\u7528\u6237</th><th>\u53ef\u89c1\u6536\u5165</th><th>\u5e7f\u544a\u4ef7\u503c</th><th>\u8d28\u91cf\u7387</th><th>\u6e20\u9053\u6295\u5165</th><th>ROI</th><th>\u5355\u7528\u6237\u6210\u672c</th>';
+  h+='</tr></thead><tbody>';
+  for(var i=0;i<PROJS.length;i++){
+    var p=PROJS[i],m=D.monthly[p];
+    h+='<tr class="clk" onclick="go(\'L3\',\''+p+'\')">';
+    h+='<td>'+p+' \u25b8</td><td>'+fmtN(m.new_users)+'</td>';
+    h+='<td class="green">'+fmt(m.visible_revenue)+'</td><td>'+fmt(m.invisible_revenue)+'</td>';
+    h+='<td>'+pct(m.traffic_quality_rate)+'</td><td>'+fmt(m.channel_cost)+'</td>';
+    h+='<td class="cyan">'+(m.roi||0).toFixed(1)+'x</td><td>'+fmt(m.cost_per_user)+'</td></tr>';
+  }
+  // Total
+  h+='<tr class="tot"><td>\u5408\u8ba1</td><td>'+fmtN(g.new_users)+'</td>';
+  h+='<td class="green">'+fmt(g.visible_revenue)+'</td><td>'+fmt(g.invisible_revenue)+'</td>';
+  h+='<td>'+pct(g.traffic_quality_rate)+'</td><td>'+fmt(g.channel_cost)+'</td>';
+  h+='<td class="cyan">'+g.roi.toFixed(1)+'x</td><td>'+fmt(g.cost_per_user)+'</td></tr>';
+  h+='</tbody></table></div>';
+  el.innerHTML=h;
+}
+
+// ===== L3: 子项目详情 =====
+function L3(el,name){
+  var m=D.monthly[name];
+  var g=D.grand_total;
+  if(!m){el.innerHTML="<p>\u672a\u627e\u5230\u6570\u636e</p>";return}
+  var h="";
+  h+='<div class="hdr"><div><h1>'+name+' \u00b7 \u9879\u76ee\u8be6\u60c5</h1><span class="sample-tag">\u793a\u4f8b\u6570\u636e</span></div></div>';
+  h+='<div class="bc"><a onclick="go(\'L1\')">\u6e20\u9053\u4e2d\u5fc3</a> \u203a <a onclick="go(\'L2\',\'\u5317\u6597\')">\u5317\u6597\u96c6\u56e2</a> \u203a <span class="cur">'+name+'</span></div>';
+
+  var share=g.new_users>0?m.new_users/g.new_users:0;
+  h+='<div class="kpi-row">';
+  h+=mkK("\u65b0\u589e\u7528\u6237","c1",fmtN(m.new_users),"\u5360\u5317\u6597 "+(share*100).toFixed(1)+"%");
+  h+=mkK("\u53ef\u89c1\u6536\u5165","c2",'<span class="green">'+fmt(m.visible_revenue)+"</span>","");
+  h+=mkK("\u5e7f\u544a\u4ef7\u503c","c3",fmt(m.invisible_revenue),"");
+  h+=mkK("\u8d28\u91cf\u7387","c4",pct(m.traffic_quality_rate),"");
+  h+=mkK("\u6e20\u9053\u6295\u5165","c5",fmt(m.channel_cost),"ROI "+(m.roi||0).toFixed(1)+"x");
+  h+=mkK("\u5355\u7528\u6237\u6210\u672c","c6",fmt(m.cost_per_user),"");
+  h+='</div>';
+
+  // Daily trend
+  var dates=Object.keys(D.daily).sort();
+  var dd=[];
+  for(var i=0;i<dates.length;i++){
+    var day=D.daily[dates[i]];
+    if(day[name]) dd.push({date:dates[i],new_users:day[name].new_users,visible:day[name].visible_revenue,invisible:day[name].invisible_revenue,cost:day[name].channel_cost,total:day[name].visible_revenue+day[name].invisible_revenue,quality:day[name].traffic_quality_rate});
+  }
+  h+='<div class="g2">';
+  h+='<div class="box"><div class="bt"><span class="dot" style="background:var(--cyan)"></span>\u6bcf\u65e5\u65b0\u589e</div>';
+  h+=trendLine(dd,"new_users","#06b6d4");
+  h+='</div>';
+  h+='<div class="box"><div class="bt"><span class="dot" style="background:var(--green)"></span>\u6bcf\u65e5\u6536\u5165</div>';
+  h+=dualLine(dd);
+  h+='</div></div>';
+
+  // Daily table
+  h+='<div class="tw"><h3>\u6bcf\u65e5\u660e\u7ec6</h3><table><thead><tr>';
+  h+='<th>\u65e5\u671f</th><th>\u65b0\u589e</th><th>\u53ef\u89c1\u6536\u5165</th><th>\u5e7f\u544a\u4ef7\u503c</th><th>\u8d28\u91cf\u7387</th><th>\u6e20\u9053\u6295\u5165</th>';
+  h+='</tr></thead><tbody>';
+  for(var i=0;i<dd.length;i++){
+    var d=dd[i];
+    h+='<tr><td>'+d.date.slice(5)+'</td><td>'+fmtN(d.new_users)+'</td>';
+    h+='<td class="green">'+fmt(d.visible)+'</td><td>'+fmt(d.invisible)+'</td>';
+    h+='<td>'+pct(d.quality)+'</td><td>'+fmt(d.cost)+'</td></tr>';
+  }
+  h+='<tr class="tot"><td>\u5408\u8ba1</td><td>'+fmtN(m.new_users)+'</td>';
+  h+='<td class="green">'+fmt(m.visible_revenue)+'</td><td>'+fmt(m.invisible_revenue)+'</td>';
+  h+='<td>'+pct(m.traffic_quality_rate)+'</td><td>'+fmt(m.channel_cost)+'</td></tr>';
+  h+='</tbody></table></div>';
+  el.innerHTML=h;
+}
+
+// ===== L4: 部门维度 =====
+function L4(el,dept){
+  var h="";
+  h+='<div class="hdr"><div><h1>'+dept+'</h1></div></div>';
+  h+='<div class="bc"><a onclick="go(\'L1\')">\u6e20\u9053\u4e2d\u5fc3</a> \u203a <span class="cur">'+dept+'</span></div>';
+  h+='<div class="box" style="text-align:center;padding:60px 20px;color:var(--text2)">';
+  h+='<div style="font-size:40px;margin-bottom:12px">\ud83d\udce6</div>';
+  h+='<div style="font-size:16px;font-weight:600;margin-bottom:6px">\u6570\u636e\u5f85\u586b\u5145</div>';
+  h+='<div style="font-size:13px">\u5f85\u6536\u96c6\uff1a\u90e8\u95e8\u4eba\u6570\u3001\u6d41\u91cf\u8d21\u732e\u3001\u6210\u672c\u5206\u6446\u3001\u8d1f\u8d23\u7684\u4ea7\u54c1/\u6e20\u9053</div>';
+  h+='</div>';
+  el.innerHTML=h;
+}
+
+// ===== CHART HELPERS =====
+function mkK(l,c,v,s){return'<div class="kpi '+c+'"><div class="kl">'+l+'</div><div class="kv">'+v+'</div><div class="ks">'+s+'</div></div>'}
+
+function trendLine(data,key,color){
+  if(!data.length) return"";
+  var W=420,H=180,P=50,PR=15,PT=15,PB=25;
+  var maxY=0;for(var i=0;i<data.length;i++){var v=data[i][key]||0;if(v>maxY)maxY=v}
+  maxY*=1.15;if(maxY===0)maxY=1;
+  var xS=(W-P-PR)/Math.max(data.length-1,1);
+  var s='<svg viewBox="0 0 '+W+' '+H+'" class="csv">';
+  for(var i=0;i<=3;i++){var y=PT+(H-PT-PB)*i/3;var v=maxY*(1-i/3);
+    s+='<line x1="'+P+'" y1="'+y+'" x2="'+(W-PR)+'" y2="'+y+'" stroke="#334155" stroke-width="0.5"/>';
+    s+='<text x="'+(P-4)+'" y="'+(y+4)+'" text-anchor="end" fill="#94a3b8" font-size="9">'+(key==="new_users"?fmtN(v):fmt(v))+'</text>';
+  }
+  var lp="M";
+  for(var i=0;i<data.length;i++){var x=P+i*xS;var v=data[i][key]||0;var y=PT+(H-PT-PB)*(1-v/maxY);lp+=(i?"L":"")+x.toFixed(1)+","+y.toFixed(1)}
+  var area=lp+"L"+(P+(data.length-1)*xS).toFixed(1)+","+(H-PB)+"L"+P+","+(H-PB)+"Z";
+  s+='<path d="'+area+'" fill="'+color+'" opacity="0.08"/>';
+  s+='<path d="'+lp+'" fill="none" stroke="'+color+'" stroke-width="1.5"/>';
+  for(var i=0;i<data.length;i++){if(i%7===0||i===data.length-1){var x=P+i*xS;s+='<text x="'+x.toFixed(1)+'" y="'+(H-6)+'" text-anchor="middle" fill="#94a3b8" font-size="9">'+data[i].date.slice(5)+'</text>'}}
+  s+='</svg>';return s;
+}
+
+function dualLine(data){
+  if(!data.length) return"";
+  var W=420,H=180,P=50,PR=15,PT=15,PB=25;
+  var maxY=0;for(var i=0;i<data.length;i++){var v=Math.max(data[i].visible||0,data[i].invisible||0);if(v>maxY)maxY=v}
+  maxY*=1.15;if(maxY===0)maxY=1;
+  var xS=(W-P-PR)/Math.max(data.length-1,1);
+  var s='<svg viewBox="0 0 '+W+' '+H+'" class="csv">';
+  for(var i=0;i<=3;i++){var y=PT+(H-PT-PB)*i/3;var v=maxY*(1-i/3);
+    s+='<line x1="'+P+'" y1="'+y+'" x2="'+(W-PR)+'" y2="'+y+'" stroke="#334155" stroke-width="0.5"/>';
+    s+='<text x="'+(P-4)+'" y="'+(y+4)+'" text-anchor="end" fill="#94a3b8" font-size="9">'+fmt(v)+'</text>';
+  }
+  var lp1="M",lp2="M";
+  for(var i=0;i<data.length;i++){var x=P+i*xS;
+    var y1=PT+(H-PT-PB)*(1-(data[i].visible||0)/maxY);
+    var y2=PT+(H-PT-PB)*(1-(data[i].invisible||0)/maxY);
+    lp1+=(i?"L":"")+x.toFixed(1)+","+y1.toFixed(1);
+    lp2+=(i?"L":"")+x.toFixed(1)+","+y2.toFixed(1);
+  }
+  s+='<path d="'+lp1+'" fill="none" stroke="#22c55e" stroke-width="1.5"/>';
+  s+='<path d="'+lp2+'" fill="none" stroke="#a855f7" stroke-width="1.5" stroke-dasharray="4,3"/>';
+  for(var i=0;i<data.length;i++){if(i%7===0||i===data.length-1){var x=P+i*xS;s+='<text x="'+x.toFixed(1)+'" y="'+(H-6)+'" text-anchor="middle" fill="#94a3b8" font-size="9">'+data[i].date.slice(5)+'</text>'}}
+  s+='<circle cx="'+(W-160)+'" cy="10" r="4" fill="#22c55e"/><text x="'+(W-152)+'" y="14" fill="#94a3b8" font-size="10">\u53ef\u89c1</text>';
+  s+='<line x1="'+(W-100)+'" y1="10" x2="'+(W-86)+'" y2="10" stroke="#a855f7" stroke-width="1.5" stroke-dasharray="4,3"/><text x="'+(W-82)+'" y="14" fill="#94a3b8" font-size="10">\u5e7f\u544a</text>';
+  s+='</svg>';return s;
+}
+
+render();
+</script>
+</body>
+</html>
